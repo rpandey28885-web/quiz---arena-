@@ -1,0 +1,357 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUIZ ARENA</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 18px;
+  background: #0b1120;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 500px;
+  margin: 25px auto;
+  background: #172338;
+  padding: 22px;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px #0006;
+}
+
+h1 {
+  text-align: center;
+  color: #38bdf8;
+  font-size: 32px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #aabbd0;
+  margin-bottom: 25px;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  margin: 8px 0;
+  border: 0;
+  border-radius: 12px;
+  background: #263b59;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:active {
+  background: #0284c7;
+}
+
+.category {
+  border: 1px solid #38bdf8;
+}
+
+#game, #result {
+  display: none;
+}
+
+.info {
+  display: flex;
+  justify-content: space-between;
+  color: #38bdf8;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+#question {
+  font-size: 21px;
+  line-height: 1.5;
+  margin: 25px 0;
+  font-weight: bold;
+}
+
+.option {
+  text-align: left;
+  background: #263b59;
+}
+
+.option:disabled {
+  opacity: 0.85;
+}
+
+#feedback {
+  min-height: 25px;
+  text-align: center;
+  margin: 15px 0;
+  font-weight: bold;
+}
+
+#score {
+  font-size: 32px;
+  text-align: center;
+  color: #38bdf8;
+}
+
+.small {
+  color: #aabbd0;
+  text-align: center;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>QUIZ ARENA</h1>
+<p class="subtitle">Challenge Your Knowledge</p>
+
+<div id="home">
+  <h2>Select Category</h2>
+
+  <button class="category" onclick="startQuiz('General Knowledge')">General Knowledge</button>
+  <button class="category" onclick="startQuiz('Science')">Science</button>
+  <button class="category" onclick="startQuiz('History')">History</button>
+  <button class="category" onclick="startQuiz('Geography')">Geography</button>
+  <button class="category" onclick="startQuiz('Reasoning')">Reasoning</button>
+  <button class="category" onclick="startQuiz('Mixed Challenge')">Mixed Challenge</button>
+
+  <p class="small">10 Questions • 15 Seconds Each • +10 Points</p>
+</div>
+
+<div id="game">
+  <div class="info">
+    <span id="progress">Question 1/10</span>
+    <span id="timer">15 sec</span>
+  </div>
+
+  <div id="question"></div>
+  <div id="options"></div>
+  <div id="feedback"></div>
+</div>
+
+<div id="result">
+  <h2 style="text-align:center">QUIZ COMPLETED!</h2>
+  <div id="score"></div>
+  <p id="best" class="small"></p>
+  <button onclick="goHome()">Play Again</button>
+</div>
+
+</div>
+
+<script>
+const quizData = {
+
+"General Knowledge": [
+{q:"What is the capital of Australia?",a:["Sydney","Canberra","Melbourne","Perth"],correct:1},
+{q:"Which is the largest ocean?",a:["Atlantic","Indian","Pacific","Arctic"],correct:2},
+{q:"Where is the UN headquarters?",a:["London","Paris","New York","Geneva"],correct:2},
+{q:"Who wrote the Indian National Anthem?",a:["Bankim Chandra","Rabindranath Tagore","Sarojini Naidu","Premchand"],correct:1},
+{q:"Which is the currency of Japan?",a:["Yuan","Won","Yen","Dollar"],correct:2},
+{q:"Which planet is known as the Red Planet?",a:["Venus","Mars","Jupiter","Saturn"],correct:1},
+{q:"Who was the first President of India?",a:["S. Radhakrishnan","Rajendra Prasad","Zakir Husain","Nehru"],correct:1},
+{q:"Which is the largest continent?",a:["Africa","Asia","Europe","Australia"],correct:1},
+{q:"Where is the Eiffel Tower?",a:["Rome","Berlin","Paris","Madrid"],correct:2},
+{q:"How many colours are there in a rainbow?",a:["Five","Six","Seven","Eight"],correct:2}
+],
+
+"Science": [
+{q:"What is the chemical symbol of Gold?",a:["Ag","Au","Gd","Go"],correct:1},
+{q:"Which organelle is called the powerhouse of the cell?",a:["Nucleus","Ribosome","Mitochondria","Vacuole"],correct:2},
+{q:"What is the SI unit of force?",a:["Joule","Newton","Watt","Pascal"],correct:1},
+{q:"Which gas do plants absorb during photosynthesis?",a:["Oxygen","Nitrogen","Carbon dioxide","Hydrogen"],correct:2},
+{q:"What is the atomic number of Carbon?",a:["4","6","8","12"],correct:1},
+{q:"Which vitamin is produced in the skin by sunlight?",a:["Vitamin A","Vitamin B","Vitamin C","Vitamin D"],correct:3},
+{q:"Which part of the cell controls its activities?",a:["Nucleus","Cell wall","Cytoplasm","Membrane"],correct:0},
+{q:"What is the boiling point of water at sea level?",a:["50°C","75°C","100°C","150°C"],correct:2},
+{q:"Which blood cells help fight infections?",a:["RBC","WBC","Platelets","Plasma"],correct:1},
+{q:"What is the speed of light approximately?",a:["300 km/s","3000 km/s","300000 km/s","30 km/s"],correct:2}
+],
+
+"History": [
+{q:"Who founded the Maurya Empire?",a:["Ashoka","Chandragupta Maurya","Bindusara","Harsha"],correct:1},
+{q:"In which year did the Revolt of 1857 begin?",a:["1757","1857","1885","1942"],correct:1},
+{q:"Who was known as the Iron Man of India?",a:["Nehru","Sardar Patel","Subhas Bose","Tilak"],correct:1},
+{q:"Who founded the Mughal Empire in India?",a:["Akbar","Humayun","Babur","Shah Jahan"],correct:2},
+{q:"Where did the Jallianwala Bagh massacre take place?",a:["Delhi","Amritsar","Lucknow","Kanpur"],correct:1},
+{q:"Who founded the Indian National Congress?",a:["A.O. Hume","Gandhi","Tilak","Gokhale"],correct:0},
+{q:"Who gave the slogan 'Do or Die'?",a:["Nehru","Gandhi","Bhagat Singh","Patel"],correct:1},
+{q:"In which year did India become independent?",a:["1942","1945","1947","1950"],correct:2},
+{q:"Who was the first Mughal emperor?",a:["Akbar","Babur","Aurangzeb","Humayun"],correct:1},
+{q:"Who was the first woman ruler of Delhi?",a:["Nur Jahan","Raziyya Sultan","Jahanara","Rani Durgavati"],correct:1}
+],
+
+"Geography": [
+{q:"Which is the longest river in India?",a:["Yamuna","Godavari","Ganga","Narmada"],correct:2},
+{q:"Which is the highest mountain peak in the world?",a:["K2","Kangchenjunga","Mount Everest","Nanda Devi"],correct:2},
+{q:"Which is the largest Indian state by area?",a:["Madhya Pradesh","Rajasthan","Maharashtra","Uttar Pradesh"],correct:1},
+{q:"Which latitude passes through India?",a:["Equator","Tropic of Cancer","Arctic Circle","Tropic of Capricorn"],correct:1},
+{q:"Which is the smallest continent?",a:["Europe","Australia","Antarctica","South America"],correct:1},
+{q:"Which soil is best known for cotton cultivation?",a:["Alluvial","Black","Red","Laterite"],correct:1},
+{q:"Which is the largest desert in the world?",a:["Sahara","Gobi","Thar","Kalahari"],correct:0},
+{q:"Which Indian state has the longest coastline?",a:["Tamil Nadu","Gujarat","Kerala","Odisha"],correct:1},
+{q:"Which river is called the Sorrow of Bihar?",a:["Ganga","Kosi","Son","Ghaghara"],correct:1},
+{q:"What is the capital of Nepal?",a:["Thimphu","Dhaka","Kathmandu","Colombo"],correct:2}
+],
+
+"Reasoning": [
+{q:"Find the next number: 2, 4, 8, 16, ?",a:["20","24","32","36"],correct:2},
+{q:"Find the odd one out.",a:["Apple","Mango","Carrot","Banana"],correct:2},
+{q:"If CAT = 3-1-20, then DOG = ?",a:["4-15-7","4-14-7","5-15-7","4-15-8"],correct:0},
+{q:"Complete the series: 5, 10, 15, 20, ?",a:["22","25","30","35"],correct:1},
+{q:"Which number is different?",a:["9","16","25","30"],correct:3},
+{q:"If today is Monday, what day will it be after 10 days?",a:["Wednesday","Thursday","Friday","Saturday"],correct:1},
+{q:"Find the next letter: A, C, E, G, ?",a:["H","I","J","K"],correct:1},
+{q:"A is taller than B. B is taller than C. Who is shortest?",a:["A","B","C","Cannot say"],correct:2},
+{q:"Find the missing number: 3, 6, 12, 24, ?",a:["36","42","48","54"],correct:2},
+{q:"Which is not a prime number?",a:["7","11","13","15"],correct:3}
+],
+
+"Mixed Challenge": [
+{q:"Which article deals with equality before law?",a:["Article 14","Article 19","Article 21","Article 32"],correct:0},
+{q:"What is the full form of GDP?",a:["Gross Domestic Product","General Domestic Price","Gross Development Plan","Global Domestic Product"],correct:0},
+{q:"Which is the lower house of Parliament?",a:["Rajya Sabha","Lok Sabha","Vidhan Parishad","Gram Sabha"],correct:1},
+{q:"Who discovered penicillin?",a:["Newton","Alexander Fleming","Einstein","Darwin"],correct:1},
+{q:"Which country hosted the 2024 Summer Olympics?",a:["Japan","France","China","Brazil"],correct:1},
+{q:"What is the square root of 144?",a:["10","11","12","14"],correct:2},
+{q:"Which institution issues currency notes in India?",a:["SBI","RBI","SEBI","NABARD"],correct:1},
+{q:"Which is the largest planet in our Solar System?",a:["Earth","Saturn","Jupiter","Neptune"],correct:2},
+{q:"Who was the first Indian woman in space?",a:["Sunita Williams","Kalpana Chawla","Bachendri Pal","P.T. Usha"],correct:1},
+{q:"Which gas is most abundant in Earth's atmosphere?",a:["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"],correct:2}
+]
+
+};
+
+let current = 0;
+let points = 0;
+let time = 15;
+let clock;
+let questions = [];
+
+function startQuiz(category) {
+  current = 0;
+  points = 0;
+
+  questions = [...quizData[category]]
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 10);
+
+  document.getElementById("home").style.display = "none";
+  document.getElementById("result").style.display = "none";
+  document.getElementById("game").style.display = "block";
+
+  showQuestion();
+}
+
+function showQuestion() {
+  clearInterval(clock);
+
+  if (current >= questions.length) {
+    finishQuiz();
+    return;
+  }
+
+  time = 15;
+
+  document.getElementById("progress").innerText =
+    "Question " + (current + 1) + " / " + questions.length;
+
+  document.getElementById("timer").innerText = time + " sec";
+
+  document.getElementById("question").innerText =
+    questions[current].q;
+
+  document.getElementById("feedback").innerText = "";
+
+  const options = document.getElementById("options");
+  options.innerHTML = "";
+
+  questions[current].a.forEach((answer, index) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.innerText = answer;
+    btn.onclick = () => checkAnswer(index);
+    options.appendChild(btn);
+  });
+
+  clock = setInterval(() => {
+    time--;
+    document.getElementById("timer").innerText = time + " sec";
+
+    if (time <= 0) {
+      clearInterval(clock);
+      document.getElementById("feedback").innerText = "Time's up!";
+      lockOptions();
+      setTimeout(() => {
+        current++;
+        showQuestion();
+      }, 1000);
+    }
+  }, 1000);
+}
+
+function lockOptions() {
+  document.querySelectorAll(".option").forEach(btn => {
+    btn.disabled = true;
+  });
+}
+
+function checkAnswer(index) {
+  clearInterval(clock);
+
+  const correct = questions[current].correct;
+
+  if (index === correct) {
+    points += 10;
+    document.getElementById("feedback").innerText = "Correct! +10 points";
+  } else {
+    document.getElementById("feedback").innerText =
+      "Incorrect! Answer: " + questions[current].a[correct];
+  }
+
+  lockOptions();
+
+  setTimeout(() => {
+    current++;
+    showQuestion();
+  }, 1000);
+}
+
+function finishQuiz() {
+  clearInterval(clock);
+
+  document.getElementById("game").style.display = "none";
+  document.getElementById("result").style.display = "block";
+
+  document.getElementById("score").innerText =
+    points + " / 100";
+
+  let best = Number(localStorage.getItem("quizBest") || 0);
+
+  if (points > best) {
+    best = points;
+    localStorage.setItem("quizBest", best);
+  }
+
+  document.getElementById("best").innerText =
+    "Personal Best: " + best + " / 100";
+}
+
+function goHome() {
+  document.getElementById("result").style.display = "none";
+  document.getElementById("home").style.display = "block";
+}
+</script>
+
+</body>
+</html>
